@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechMaster Pro | Elite Quiz Experience</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            --card: rgba(30, 41, 59, 0.7);
+            --accent: #38bdf8;
+            --text: #f1f5f9;
+            --success: #10b981;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--gradient);
+            background-attachment: fixed;
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            padding: 2.5rem;
+            border-radius: 2rem;
+            width: 95%;
+            max-width: 800px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .hidden { display: none !important; }
+
+        h1 { font-size: 2.8rem; margin-bottom: 0.5rem; color: var(--accent); text-align: center; font-weight: 800; letter-spacing: -1px; }
+        .subtitle { text-align: center; opacity: 0.8; margin-bottom: 2.5rem; font-size: 1.1rem; }
+        
+        .level-card { display: grid; gap: 15px; }
+        .level-btn {
+            width: 100%; padding: 22px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(51, 65, 85, 0.5); color: white; font-size: 1.2rem; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); display: flex; justify-content: space-between; align-items: center;
+        }
+        .level-btn:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.1); transform: translateX(8px); }
+
+        .progress-info { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--accent); font-weight: 600; font-family: monospace; }
+        .bar-bg { background: rgba(51, 65, 85, 0.6); height: 8px; border-radius: 4px; margin-bottom: 2.5rem; }
+        #bar-fill { height: 100%; background: var(--accent); width: 0%; border-radius: 4px; transition: 0.5s; box-shadow: 0 0 15px var(--accent); }
+        
+        .question-box h2 { font-size: 1.6rem; margin-bottom: 2rem; line-height: 1.4; }
+        .options-grid { display: grid; gap: 12px; }
+        .option-label {
+            background: rgba(30, 41, 59, 0.8); padding: 18px; border-radius: 12px;
+            display: flex; align-items: center; cursor: pointer; border: 2px solid transparent;
+            transition: 0.2s;
+        }
+        .option-label:hover { background: rgba(51, 65, 85, 1); border-color: var(--accent); }
+        
+        input[type="text"] {
+            width: 100%; padding: 18px; border-radius: 12px; border: 2px solid rgba(255,255,255,0.1);
+            background: #0f172a; color: white; font-size: 1.1rem; outline: none; box-sizing: border-box;
+        }
+
+        .nav-controls { display: flex; gap: 15px; margin-top: 2.5rem; }
+        .btn {
+            flex: 1; padding: 18px; border-radius: 12px; border: none;
+            font-weight: 800; cursor: pointer; transition: 0.3s; font-size: 1rem;
+        }
+        .btn-prev { background: #475569; color: white; }
+        .btn-next { background: var(--accent); color: #0f172a; }
+        .btn-submit { background: var(--success); color: white; }
+
+        #feedback-banner {
+            padding: 20px; border-radius: 15px; margin-bottom: 20px;
+            text-align: center; font-size: 1.2rem; font-weight: bold;
+            background: rgba(56, 189, 248, 0.1); border: 1px solid var(--accent);
+        }
+
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 20px 0; }
+        .stat-card { background: rgba(15, 23, 42, 0.8); padding: 20px; border-radius: 15px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+        .stat-card span { display: block; font-size: 2rem; font-weight: bold; }
+        
+        #review-area { max-height: 400px; overflow-y: auto; padding-right: 10px; margin-bottom: 20px; }
+        .review-item { 
+            background: rgba(51, 65, 85, 0.4); padding: 18px; border-radius: 15px; 
+            margin-bottom: 12px; border-left: 6px solid transparent; text-align: left;
+        }
+        .correct-review { border-left-color: var(--success); }
+        .wrong-review { border-left-color: var(--error); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="start-screen">
+            <h1>TechMaster Pro</h1>
+            <p class="subtitle">10 Randomized Questions per Level • Elite Performance Tracking</p>
+            <div class="level-card">
+                <button class="level-btn" onclick="startQuiz('easy')">Beginner Level <span>🟢</span></button>
+                <button class="level-btn" onclick="startQuiz('medium')">Intermediate Level <span>🟡</span></button>
+                <button class="level-btn" onclick="startQuiz('hard')">Expert Level <span>🔴</span></button>
+            </div>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="progress-info">
+                <span id="q-count">QUESTION 1/10</span>
+                <span id="q-percent">0%</span>
+            </div>
+            <div class="bar-bg"><div id="bar-fill"></div></div>
+            
+            <div class="question-box">
+                <h2 id="question-text">Syncing...</h2>
+                <div id="options-area" class="options-grid"></div>
+            </div>
+
+            <div class="nav-controls">
+                <button class="btn btn-prev hidden" id="prev-btn" onclick="changeQuestion(-1)">PREVIOUS</button>
+                <button class="btn btn-next" id="next-btn" onclick="changeQuestion(1)">NEXT</button>
+                <button class="btn btn-submit hidden" id="submit-btn" onclick="finalizeQuiz()">GET RESULTS</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h1>Assessment Results</h1>
+            <div id="feedback-banner"></div>
+            <div class="dashboard">
+                <div class="stat-card">CORRECT <span id="stat-correct" style="color:var(--success)">0</span></div>
+                <div class="stat-card">WRONG <span id="stat-wrong" style="color:var(--error)">0</span></div>
+            </div>
+            <div id="review-area"></div>
+            <button class="btn btn-next" style="width:100%" onclick="location.reload()">TRY ANOTHER LEVEL</button>
+        </div>
+    </div>
+
+    <script>
+        const questionPool = {
+            easy: [
+                { type: "single", q: "What does CPU stand for?", options: ["Central Process Unit", "Central Processing Unit", "Core Processing Unit"], correct: "Central Processing Unit" },
+                { type: "fill", q: "What is the file extension for a JavaScript file?", correct: ".js" },
+                { type: "multiple", q: "Select Apple products:", options: ["iPhone", "Pixel", "MacBook", "Galaxy"], correct: ["iPhone", "MacBook"] },
+                { type: "single", q: "Which language is used for styling web pages?", options: ["HTML", "CSS", "SQL"], correct: "CSS" },
+                { type: "fill", q: "RAM stands for Random Access ____.", correct: "memory" },
+                { type: "single", q: "Who founded Microsoft?", options: ["Steve Jobs", "Bill Gates", "Elon Musk"], correct: "Bill Gates" },
+                { type: "multiple", q: "Which are input devices?", options: ["Mouse", "Monitor", "Keyboard", "Printer"], correct: ["Mouse", "Keyboard"] },
+                { type: "single", q: "What is the binary value of 2?", options: ["10", "11", "01"], correct: "10" },
+                { type: "fill", q: "A 404 error means page not ____.", correct: "found" },
+                { type: "single", q: "Which company owns YouTube?", options: ["Meta", "Google", "Amazon"], correct: "Google" }
+            ],
+            medium: [
+                { type: "single", q: "What is the time complexity of a Binary Search?", options: ["O(n)", "O(log n)", "O(n^2)"], correct: "O(log n)" },
+                { type: "fill", q: "Which port is standard for HTTP?", correct: "80" },
+                { type: "multiple", q: "Which are NoSQL databases?", options: ["MongoDB", "MySQL", "Redis", "Oracle"], correct: ["MongoDB", "Redis"] },
+                { type: "single", q: "Which protocol is used to send emails?", options: ["FTP", "SMTP", "HTTP"], correct: "SMTP" },
+                { type: "fill", q: "In binary, what is 1111 in decimal?", correct: "15" },
+                { type: "multiple", q: "Identify JS Frameworks/Libraries:", options: ["React", "Django", "Vue", "Spring"], correct: ["React", "Vue"] },
+                { type: "single", q: "Which data structure is LIFO?", options: ["Queue", "Stack", "Linked List"], correct: "Stack" },
+                { type: "fill", q: "The 'S' in HTTPS stands for ____.", correct: "secure" },
+                { type: "multiple", q: "Which are Cloud providers?", options: ["AWS", "Azure", "Linux", "GCP"], correct: ["AWS", "Azure", "GCP"] },
+                { type: "single", q: "What does API stand for?", options: ["Application Program Interface", "Applied Protocol Integration", "Automated Process Interface"], correct: "Application Program Interface" }
+            ],
+            hard: [
+                { type: "single", q: "Worst-case complexity of Bubble Sort?", options: ["O(n log n)", "O(n)", "O(n^2)"], correct: "O(n^2)" },
+                { type: "fill", q: "What is the standard port for SSH?", correct: "22" },
+                { type: "multiple", q: "Identify System Calls in Unix:", options: ["fork", "malloc", "wait", "printf"], correct: ["fork", "wait"] },
+                { type: "single", q: "Which scheduling algorithm can lead to starvation?", options: ["Round Robin", "SJF (Shortest Job First)", "FIFO"], correct: "SJF (Shortest Job First)" },
+                { type: "fill", q: "What is the command to list hidden files in Linux?", correct: "ls -a" },
+                { type: "multiple", q: "Identify ACID properties:", options: ["Atomicity", "Consistency", "Isolation", "Velocity"], correct: ["Atomicity", "Consistency", "Isolation"] },
+                { type: "single", q: "What is the size of an IPv6 address?", options: ["32-bit", "64-bit", "128-bit"], correct: "128-bit" },
+                { type: "fill", q: "Which keyword is used for inheritance in Java?", correct: "extends" },
+                { type: "multiple", q: "Identify Cryptographic Algorithms:", options: ["AES", "RSA", "TCP", "SHA-256"], correct: ["AES", "RSA", "SHA-256"] },
+                { type: "single", q: "What is the time complexity to access an element in an Array?", options: ["O(1)", "O(n)", "O(log n)"], correct: "O(1)" }
+            ]
+        };
+
+        let questions = [];
+        let currentIdx = 0;
+        let userAnswers = [];
+
+        function startQuiz(level) {
+            questions = [...questionPool[level]].sort(() => Math.random() - 0.5);
+            userAnswers = new Array(questions.length).fill(null);
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = questions[currentIdx];
+            const area = document.getElementById('options-area');
+            const savedAns = userAnswers[currentIdx];
+
+            document.getElementById('question-text').innerText = data.q;
+            document.getElementById('q-count').innerText = `QUESTION ${currentIdx + 1}/${questions.length}`;
+            document.getElementById('bar-fill').style.width = `${((currentIdx + 1) / questions.length) * 100}%`;
+
+            area.innerHTML = "";
+            if (data.type === "single") {
+                data.options.forEach(opt => {
+                    area.innerHTML += `<label class="option-label"><input type="radio" name="ua" value="${opt}" ${savedAns === opt ? "checked" : ""} onchange="saveAnswer()">${opt}</label>`;
+                });
+            } else if (data.type === "multiple") {
+                data.options.forEach(opt => {
+                    area.innerHTML += `<label class="option-label"><input type="checkbox" name="ua" value="${opt}" ${savedAns?.includes(opt) ? "checked" : ""} onchange="saveAnswer()">${opt}</label>`;
+                });
+            } else if (data.type === "fill") {
+                area.innerHTML = `<input type="text" id="fill-input" value="${savedAns || ''}" placeholder="Type answer..." oninput="saveAnswer()">`;
+            }
+
+            document.getElementById('prev-btn').classList.toggle('hidden', currentIdx === 0);
+            const isLast = currentIdx === questions.length - 1;
+            document.getElementById('next-btn').classList.toggle('hidden', isLast);
+            document.getElementById('submit-btn').classList.toggle('hidden', !isLast);
+        }
+
+        function saveAnswer() {
+            const data = questions[currentIdx];
+            if (data.type === "single") userAnswers[currentIdx] = document.querySelector('input[name="ua"]:checked')?.value;
+            else if (data.type === "multiple") userAnswers[currentIdx] = Array.from(document.querySelectorAll('input[name="ua"]:checked')).map(i => i.value);
+            else if (data.type === "fill") userAnswers[currentIdx] = document.getElementById('fill-input').value.trim();
+        }
+
+        function changeQuestion(step) {
+            currentIdx += step;
+            renderQuestion();
+        }
+
+        function finalizeQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            let correctCount = 0;
+            const reviewArea = document.getElementById('review-area');
+            reviewArea.innerHTML = "";
+
+            questions.forEach((q, i) => {
+                const uAns = userAnswers[i];
+                let isCorrect = (q.type === "single" && uAns === q.correct) || 
+                                (q.type === "multiple" && Array.isArray(uAns) && uAns.length === q.correct.length && uAns.every(v => q.correct.includes(v))) ||
+                                (q.type === "fill" && uAns?.toLowerCase() === q.correct.toLowerCase());
+                if (isCorrect) correctCount++;
+
+                reviewArea.innerHTML += `
+                    <div class="review-item ${isCorrect ? 'correct-review' : 'wrong-review'}">
+                        <div style="font-weight:bold">${i + 1}. ${q.q}</div>
+                        <div>Your Answer: ${uAns || 'Skipped'}</div>
+                        ${!isCorrect ? `<div style="color:var(--success)">Correct: ${q.correct}</div>` : ''}
+                    </div>`;
+            });
+
+            const score = (correctCount / 10) * 100;
+            let msg = score === 100 ? "🏆 Perfection! You're a Legend." : 
+                      score >= 80 ? "🚀 Outstanding Achievement!" : 
+                      score >= 50 ? "📈 Solid effort. Keep growing!" : "🛠️ Time to hit the books!";
+            
+            document.getElementById('feedback-banner').innerText = msg;
+            document.getElementById('stat-correct').innerText = correctCount;
+            document.getElementById('stat-wrong').innerText = 10 - correctCount;
+        }
+    </script>
+</body>
+</html> 
